@@ -29,7 +29,7 @@
   ],
   "type": "module",
   "bin": {
-    "create-bun-mcp": "./bin/index.ts"
+    "create-bun-mcp": "bin/index.ts"
   },
   "files": [
     "src",
