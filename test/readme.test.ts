@@ -50,6 +50,9 @@ afterAll(async () => {
 describe('README samples', () => {
   test('are found', () => {
     expect(samples.map((sample) => sample.path).sort()).toEqual([
+      'src/apps/clock/app.ts',
+      'src/apps/clock/index.ts',
+      'src/event-bus.ts',
       'src/prompts/index.ts',
       'src/resources/index.ts',
       'src/tools/common.ts',
@@ -85,8 +88,30 @@ describe('README samples', () => {
     expect(messages).toEqual([{ role: 'user', content: { type: 'text', text: 'Explain MCP in simple terms.' } }])
   })
 
+  test('the MCP App is served', async () => {
+    const { tools } = await client.listTools()
+    expect(tools.find((tool) => tool.name === 'show-time')?._meta).toMatchObject({
+      ui: { resourceUri: 'ui://clock/app.html' },
+    })
+    const { contents } = await client.readResource({ uri: 'ui://clock/app.html' })
+    expect((contents[0] as { text: string }).text).toContain('<script type="module">')
+  })
+
   test('the skill is served', async () => {
     const { resources } = await client.listResources()
     expect(resources.map((resource) => resource.uri)).toContain('skill://deploying/SKILL.md')
+  })
+})
+
+// Run against the template itself: the samples above replace its prompt and resources
+const inspectorCommands = readme.match(/^bunx mcp-inspector --cli .* bun run src\/index\.ts$/gm) ?? []
+
+describe('README Inspector CLI commands', () => {
+  test('are found', () => expect(inspectorCommands.length).toBe(7))
+
+  test.each(inspectorCommands)('%s', async (command) => {
+    const result = await $`${{ raw: command }}`.cwd(root).nothrow().quiet()
+    expect(result.stdout.toString()).not.toStartWith('{"error"')
+    expect(result.exitCode).toBe(0)
   })
 })

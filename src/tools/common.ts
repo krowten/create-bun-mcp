@@ -1,10 +1,12 @@
 import type { McpServer } from '@modelcontextprotocol/server'
 
-import { acceptedContent, inputRequired, inputResponse } from '@modelcontextprotocol/server'
+import { acceptedContent, inputRequired, inputResponse } from '@modelcontextprotocol/server' // @feature elicitation
 import * as z from 'zod'
 
+// @feature elicitation
 const nameSchema = z.object({ name: z.string().min(1) })
 
+// @end
 export default function (server: McpServer) {
   server.registerTool(
     'ping',
@@ -20,6 +22,7 @@ export default function (server: McpServer) {
       content: [{ type: 'text', text: `pong ${word}` }],
     }),
   )
+  // @feature elicitation
 
   // Asks the user for input mid-call. On the 2026-07-28 revision this is a multi round-trip request:
   // the tool returns `input_required`, the client asks the user and calls again with the answer.
@@ -52,4 +55,5 @@ export default function (server: McpServer) {
       })
     },
   )
+  // @end
 }
