@@ -207,6 +207,7 @@ export default function (server: McpServer) {
 Then register it in `src/tools/index.ts`:
 
 ```typescript
+// src/tools/index.ts
 import type { McpServer } from '@modelcontextprotocol/server'
 
 import commonTools from './common'
@@ -270,7 +271,7 @@ How it travels depends on the client:
 - **2025-era clients over stdio**: the SDK sends a classic `elicitation/create` request and calls the handler again with the answer, so the same code works.
 - **2025-era clients over HTTP**: not possible, because the stateless HTTP server builds a fresh server per request and cannot send the client a request. The tool call returns an error result (`isError: true`) that says so.
 - **The user declines or cancels**: `greet` stops and answers `Nobody to greet.` instead of asking again.
-- **Rounds are limited**: if the handler keeps asking, the call fails after 10 rounds on a `2026-07-28` client (`inputRequired.maxRounds` in the client options) or 8 rounds over stdio with a 2025-era client (`inputRequired.maxRounds` in the server options).
+- **Rounds are limited**: if the handler keeps asking, a `2026-07-28` client gives up after 10 rounds and `callTool` throws an `SdkError` with code `INPUT_REQUIRED_ROUNDS_EXCEEDED` (`inputRequired.maxRounds` in the client options). Over stdio with a 2025-era client the server gives up after 8 rounds and the tool returns an `isError` result (`inputRequired.maxRounds` in the server options).
 
 `acceptedContent` validates the answer against the schema, but it still comes from the client: treat it as untrusted input. To carry state between rounds, return `requestState` next to `inputRequests`; it also comes back through the client, so sign it if it affects access or business logic (`requestState.verify` in the server options).
 
@@ -279,6 +280,7 @@ How it travels depends on the client:
 Resources are data the client reads by URI. Register them in `src/resources/index.ts`:
 
 ```typescript
+// src/resources/index.ts
 import type { McpServer } from '@modelcontextprotocol/server'
 
 import { ResourceTemplate } from '@modelcontextprotocol/server'
@@ -309,6 +311,7 @@ export default function (server: McpServer) {
 Prompts are message templates the user picks in the client, often as slash commands. Register them in `src/prompts/index.ts`:
 
 ```typescript
+// src/prompts/index.ts
 import type { McpServer } from '@modelcontextprotocol/server'
 
 import * as z from 'zod'

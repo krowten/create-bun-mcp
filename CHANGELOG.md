@@ -4,6 +4,8 @@
 
 - README: register the server with `claude mcp add` (stdio and HTTP); drop the wrong `.claude/settings.json` hint and the
   ESLint/Prettier claim, which only applies to the generator, not to generated projects.
+- README: what happens when a handler keeps asking for input, per client era.
+- Template tests check `resources/list` (skills included) and cache hints for both protocol eras.
 
 ## 1.2.0
 

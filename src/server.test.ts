@@ -76,6 +76,25 @@ describe.each(Object.keys(transports))('%s', (transport) => {
       expect(greeting.contents).toEqual([{ uri: 'greeting://Ada', mimeType: 'text/plain', text: 'Hello, Ada!' }])
     })
 
+    test('lists resources, skills included', async () => {
+      const { resources } = await client.listResources()
+      expect(resources.map((resource) => resource.uri).sort()).toEqual([
+        'about://server',
+        'skill://using-this-server/SKILL.md',
+      ])
+    })
+
+    test('sends cache hints to 2026-07-28 clients only', async () => {
+      const expected =
+        era === 'modern' ? { ttlMs: 60_000, cacheScope: 'public' } : { ttlMs: undefined, cacheScope: undefined }
+
+      const list = await client.listTools()
+      expect({ ttlMs: list.ttlMs, cacheScope: list.cacheScope }).toEqual(expected)
+
+      const about = await client.readResource({ uri: 'about://server' })
+      expect({ ttlMs: about.ttlMs, cacheScope: about.cacheScope }).toEqual(expected)
+    })
+
     test('gets a prompt', async () => {
       const { messages } = await client.getPrompt({ name: 'review-code', arguments: { code: 'let x = 1' } })
       expect(messages).toEqual([
