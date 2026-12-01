@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- README: register the server with `claude mcp add` (stdio and HTTP); drop the wrong `.claude/settings.json` hint and the
+  ESLint/Prettier claim, which only applies to the generator, not to generated projects.
+
 ## 1.2.0
 
 - The template now shows every server feature: a resource (`about://server`), a resource template

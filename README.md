@@ -8,11 +8,10 @@ A modern, fast [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 - **Official MCP SDK**: Uses `@modelcontextprotocol/server`
 - **Latest protocol**: Speaks MCP revision `2026-07-28` and still serves 2025-era clients
 - **TypeScript First**: Simple setup for modern Bun development
-- **Code Quality**: Pre-configured with ESLint and Prettier
 - **Every server feature in one place**: sample tool, resource, resource template, prompt and skill, plus a tool that asks the user for input mid-call
 - **Transport Support**: Supports both **stdio** and stateless **Streamable HTTP** transports
 - **Tested**: Ships with `bun test` tests that drive the server through a real MCP client
-- **Clean Structure**: Separation between server logic, tools, and transport entry points
+- **Clean Structure**: Tools, resources, prompts and skills each in their own place, separate from the transport entry points
 
 ## Why Bun?
 
@@ -81,11 +80,15 @@ bun create bun-mcp my-mcp
 
 This will create a new directory, copy the boilerplate, and install all dependencies automatically. Pass `--no-install` to skip the install step.
 
-### Integration with Claude CLI (Claude Code)
+### Integration with Claude Code
 
-To use your new server with [Claude CLI](https://github.com/anthropics/claude-code), add it to your `.mcp.json` or `.claude/settings.json` file in your project root.
+To use your new server in [Claude Code](https://github.com/anthropics/claude-code), register it from the project where you want to use it:
 
-**Pro-tip:** For stable relative path resolution in Claude Code, always use `bun run` and start your path with `./`.
+```bash
+claude mcp add --scope project my-mcp -- bun run ./my-mcp/src/index.ts
+```
+
+This writes the server to `.mcp.json` in the project root, which you can also edit by hand and commit for your team:
 
 ```json
 {
@@ -96,6 +99,14 @@ To use your new server with [Claude CLI](https://github.com/anthropics/claude-co
     }
   }
 }
+```
+
+The first time Claude Code opens a project with a new `.mcp.json` server, it asks you to approve it. Relative paths are resolved from the directory Claude Code was started in, so start it from the project root (or use an absolute path). Without `--scope project` the server is saved only for you, in `~/.claude.json`.
+
+For the HTTP transport, start the server with `bun run start:http` and register its URL instead:
+
+```bash
+claude mcp add --scope project --transport http my-mcp http://localhost:3000/mcp
 ```
 
 ### Manual Installation (For Development)
