@@ -17,7 +17,14 @@ describe('create-bun-mcp', () => {
     await $`bun ${bin} my-app --no-install`.cwd(workDir).quiet()
     const project = join(workDir, 'my-app')
 
-    expect((await readdir(project)).sort()).toEqual(['.gitignore', 'README.md', 'package.json', 'src', 'tsconfig.json'])
+    expect((await readdir(project)).sort()).toEqual([
+      '.gitignore',
+      'README.md',
+      'package.json',
+      'skills',
+      'src',
+      'tsconfig.json',
+    ])
 
     const pkg = await file(join(project, 'package.json')).json()
     expect(pkg.name).toBe('my-app')

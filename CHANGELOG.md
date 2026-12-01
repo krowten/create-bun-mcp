@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- The template now shows every server feature: a resource (`about://server`), a resource template
+  (`greeting://{name}`), a prompt (`review-code`) and a skill (`skills/using-this-server`) next to the `ping` tool.
+- New `greet` tool asks the user for a missing name through a multi round-trip request (`input_required`) on the
+  `2026-07-28` revision and through `elicitation/create` for 2025-era stdio clients.
+- Skills are served through the MCP skills extension (`io.modelcontextprotocol/skills`) from the `skills/` folder.
+- Cache hints (`ttlMs`, `cacheScope`) on `tools/list` and on the `about://server` resource.
+- Tests cover every feature over stdio and HTTP for both protocol eras.
+- README documents resources, prompts, skills, input requests, cache hints and the MCP Apps and Tasks extensions.
+- Dev dependencies updated.
+
 ## 1.1.1
 
 - README: create a project with `bun create bun-mcp`.
